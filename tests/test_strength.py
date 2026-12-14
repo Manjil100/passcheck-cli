@@ -21,6 +21,14 @@ class StrengthTests(unittest.TestCase):
     def test_length_tip_for_short_passwords(self):
         self.assertTrue(any("12 characters" in tip for tip in check("kX9#mQ2!").feedback))
 
+    def test_no_word_warning_for_strong_passphrase(self):
+        result = check("locket-pilot-heron-rooster-harbor-reef-canyon-stone")
+        self.assertEqual(result.score, 4)
+        self.assertFalse(any("dictionary word" in tip for tip in result.feedback))
+
+    def test_word_warning_for_weak_password(self):
+        self.assertTrue(any("dictionary word" in tip for tip in check("Dragon2024").feedback))
+
     def test_pool_size(self):
         self.assertEqual(pool_size("abc"), 26)
         self.assertEqual(pool_size("aB3!"), 95)

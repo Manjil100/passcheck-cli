@@ -114,7 +114,9 @@ def human_time(seconds):
 
 def _feedback(password, chosen, score):
     tips = []
-    kinds = {m.kind for m in chosen}
+    # Pattern warnings only matter if they actually make the password weak.
+    # A long passphrase is made of words on purpose and is still strong.
+    kinds = {m.kind for m in chosen} if score < 3 else set()
     if "common" in kinds:
         tips.append("This is one of the most common passwords. Never use it.")
     if "word" in kinds:
