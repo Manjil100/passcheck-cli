@@ -10,6 +10,8 @@ like `qwerty`, sequences like `1234`, repeated characters and years.
 
 ## Example
 
+![passcheck running in a terminal](docs/demo.png)
+
 ```text
 $ passcheck check
 Password (hidden): ********
