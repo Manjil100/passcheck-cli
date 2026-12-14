@@ -6,6 +6,7 @@ import json
 import sys
 
 from . import __version__
+from .generate import passphrase, random_password
 from .strength import check
 
 BAR_COLOURS = ("\033[31m", "\033[31m", "\033[33m", "\033[32m", "\033[32m")
@@ -55,6 +56,17 @@ def cmd_check(args):
     return 0 if result.score >= args.min_score else 1
 
 
+def cmd_generate(args):
+    for _ in range(max(args.count, 1)):
+        if args.words:
+            secret, bits = passphrase(args.words, args.separator, args.capitalise)
+        else:
+            secret, bits = random_password(args.length, symbols=not args.no_symbols)
+        print(secret)
+        print(f"  ~{bits:.0f} bits of randomness", file=sys.stderr)
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="passcheck",
@@ -70,6 +82,16 @@ def build_parser():
                    help="exit with code 1 if the score is lower (default 3)")
     p.add_argument("--no-colour", action="store_true", help="plain text output")
     p.set_defaults(func=cmd_check)
+
+    g = sub.add_parser("generate", help="make a strong random password or passphrase")
+    g.add_argument("--length", type=int, default=16, help="password length (default 16)")
+    g.add_argument("--no-symbols", action="store_true", help="letters and digits only")
+    g.add_argument("--words", type=int, metavar="N",
+                   help="make a passphrase of N random words instead")
+    g.add_argument("--separator", default="-", help="between passphrase words (default '-')")
+    g.add_argument("--capitalise", action="store_true", help="capitalise passphrase words")
+    g.add_argument("--count", type=int, default=1, help="how many to make (default 1)")
+    g.set_defaults(func=cmd_generate)
     return parser
 
 
@@ -77,6 +99,9 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
+    except ValueError as err:
+        print(f"passcheck: error: {err}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print(file=sys.stderr)
         return 130

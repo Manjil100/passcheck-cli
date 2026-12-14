@@ -130,7 +130,7 @@ def _feedback(password, chosen, score):
     if len(password) < 12:
         tips.append("Use at least 12 characters. Length matters more than symbols.")
     if score < 3:
-        tips.append("Try a passphrase of 5+ random words: passcheck generate --words 6")
+        tips.append("Try a passphrase of random words: passcheck generate --words 8")
     return tips
 
 
