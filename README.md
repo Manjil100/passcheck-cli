@@ -36,7 +36,7 @@ motor-alien-circus-arena-citrus-forest-carpet-goblet
 
 ## Install and run
 
-Needs Python 3.9 or newer.
+Needs Python 3.10 or newer.
 
 ```bash
 git clone <this repo>
