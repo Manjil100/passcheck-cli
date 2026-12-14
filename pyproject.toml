@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "passcheck"
+version = "0.1.0"
+description = "Command-line password strength checker and generator"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Manjil Khatiwoda" }]
+
+[project.scripts]
+passcheck = "passcheck.cli:main"
+
+[tool.setuptools]
+packages = ["passcheck", "passcheck.data"]
+
+[tool.setuptools.package-data]
+"passcheck.data" = ["*.txt"]
