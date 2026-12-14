@@ -6,6 +6,7 @@ import json
 import sys
 
 from . import __version__
+from .breach import BreachCheckError, times_breached
 from .generate import passphrase, random_password
 from .strength import check
 
@@ -48,10 +49,30 @@ def _read_password(args):
 def cmd_check(args):
     password = _read_password(args)
     result = check(password)
+
+    breached = None
+    if args.breach and password:
+        try:
+            breached = times_breached(password)
+        except BreachCheckError as err:
+            print(f"Breach check skipped: {err}", file=sys.stderr)
+        if breached:
+            # A leaked password is on attackers' lists, whatever its entropy.
+            result.score = 0
+            result.label = "Very weak"
+            result.feedback.insert(0, f"Seen {breached:,} times in data breaches. Don't use it anywhere.")
+
     if args.json:
-        print(json.dumps(result.to_dict(), indent=2))
+        data = result.to_dict()
+        if args.breach:
+            data["times_breached"] = breached
+        print(json.dumps(data, indent=2))
     else:
         print_report(result, colour=sys.stdout.isatty() and not args.no_colour)
+        if breached == 0:
+            print("Breaches:   not found in known breaches")
+        elif breached:
+            print(f"Breaches:   found {breached:,} times")
     # Exit code 1 if the password is below the required score, handy in scripts.
     return 0 if result.score >= args.min_score else 1
 
@@ -81,6 +102,8 @@ def build_parser():
     p.add_argument("--min-score", type=int, default=3, choices=range(0, 5),
                    help="exit with code 1 if the score is lower (default 3)")
     p.add_argument("--no-colour", action="store_true", help="plain text output")
+    p.add_argument("--breach", action="store_true",
+                   help="also check Have I Been Pwned (sends only 5 characters of a hash)")
     p.set_defaults(func=cmd_check)
 
     g = sub.add_parser("generate", help="make a strong random password or passphrase")
